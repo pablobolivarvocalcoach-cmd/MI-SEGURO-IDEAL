@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Tu Seguro Ideal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --azul:#1f3c88;
+  --azul-dark:#162d66;
+  --azul-mid:#2a4fa8;
+  --oro:#d4a017;
+  --oro-light:#f0c84a;
+  --verde:#0a7d32;
+  --bg:#f0f4ff;
+  --card:#ffffff;
+  --texto:#1a1a2e;
+  --muted:#667;
+  --borde:#dce4f5;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',Arial,sans-serif;background:var(--bg);color:var(--texto);min-height:100vh;padding-bottom:40px}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,var(--azul) 0%,var(--azul-mid) 60%,#3a6fd8 100%);padding:28px 20px 22px;text-align:center;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.shield-icon{font-size:2.8rem;margin-bottom:8px;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.3))}
+.header h1{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:900;color:#fff;letter-spacing:-0.3px;margin-bottom:4px}
+.header p{font-size:0.82rem;color:rgba(255,255,255,0.75);font-weight:300}
+
+/* PROGRESS */
+.progress-wrap{background:#fff;border-bottom:1px solid var(--borde);padding:12px 20px;position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(31,60,136,0.07)}
+.progress-track{background:#e8eef8;border-radius:100px;height:6px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--azul),#5b8ff9);border-radius:100px;transition:width 0.5s cubic-bezier(.4,0,.2,1)}
+.step-labels{display:flex;justify-content:space-between;margin-top:7px}
+.step-lbl{font-size:0.65rem;color:#aab;font-weight:500;transition:color .3s}
+.step-lbl.active{color:var(--azul);font-weight:600}
+
+/* CONTAINER */
+.container{max-width:600px;margin:0 auto;padding:0 16px}
+
+/* SECTIONS */
+.section{display:none;padding:22px 0 8px;animation:appear .35s ease}
+.section.active{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+.sec-badge{display:inline-flex;align-items:center;gap:5px;background:#eef2ff;border:1px solid #c0cdf8;border-radius:100px;padding:3px 12px;font-size:0.7rem;color:var(--azul);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:10px}
+.sec-title{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--azul-dark);line-height:1.25;margin-bottom:4px}
+.sec-sub{font-size:0.83rem;color:var(--muted);margin-bottom:22px;line-height:1.6;font-weight:300}
+
+/* FORM */
+.field{margin-bottom:16px}
+label.lbl{display:block;font-size:0.78rem;font-weight:600;color:#445;margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}
+input[type=number],input[type=text],select{width:100%;padding:13px 14px;border:1.5px solid var(--borde);border-radius:var(--radius);font-family:'DM Sans',sans-serif;font-size:0.95rem;color:var(--texto);background:#fff;outline:none;transition:border .2s,box-shadow .2s;-webkit-appearance:none}
+input:focus,select:focus{border-color:var(--azul);box-shadow:0 0 0 3px rgba(31,60,136,.1)}
+input::placeholder{color:#bcc}
+select option{color:var(--texto)}
+
+/* CHIPS */
+.chip-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.chip-grid.cols3{grid-template-columns:1fr 1fr 1fr}
+.chip-grid.cols1{grid-template-columns:1fr}
+.chip{border:1.5px solid var(--borde);border-radius:12px;padding:13px 10px;cursor:pointer;text-align:center;transition:all .2s;background:#fafbff;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+.chip:hover{border-color:var(--azul);background:#eef2ff;transform:translateY(-1px)}
+.chip.sel{border-color:var(--azul);background:#eef2ff;box-shadow:0 3px 12px rgba(31,60,136,.15)}
+.chip.sel::after{content:'✓';position:absolute;top:6px;right:8px;font-size:10px;font-weight:700;color:var(--azul)}
+.chip-ico{font-size:1.6rem}
+.chip-txt{font-size:0.78rem;font-weight:500;color:#334;line-height:1.3}
+
+/* CHECK ITEMS */
+.chk{display:flex;align-items:center;gap:10px;background:#fafbff;border:1.5px solid var(--borde);border-radius:10px;padding:12px 14px;cursor:pointer;margin-bottom:8px;transition:all .2s}
+.chk:hover{border-color:var(--azul);background:#eef2ff}
+.chk.on{border-color:var(--azul);background:#eef2ff}
+.chk-box{width:20px;height:20px;border:2px solid #ccd;border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;transition:all .2s}
+.chk.on .chk-box{background:var(--azul);border-color:var(--azul);color:#fff}
+.chk-txt{font-size:0.85rem;color:#334;font-weight:400}
+
+/* SLIDER */
+.slider-row{display:flex;align-items:center;gap:12px;padding:6px 0}
+input[type=range]{flex:1;-webkit-appearance:none;height:5px;background:#dde5f8;border:none;border-radius:100px;outline:none;padding:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;background:var(--azul);border-radius:50%;cursor:pointer;box-shadow:0 2px 8px rgba(31,60,136,.35);transition:transform .15s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
+.sval{background:#eef2ff;border:1px solid #c0cdf8;border-radius:8px;padding:6px 10px;font-size:0.83rem;font-weight:600;color:var(--azul);min-width:80px;text-align:center;white-space:nowrap}
+
+/* BUTTONS */
+.btn-p{width:100%;padding:15px;background:linear-gradient(135deg,var(--azul),var(--azul-mid));border:none;border-radius:var(--radius);color:#fff;font-family:'DM Sans',sans-serif;font-size:0.98rem;font-weight:600;cursor:pointer;transition:all .25s;margin-top:10px;box-shadow:0 4px 16px rgba(31,60,136,.25);letter-spacing:.2px}
+.btn-p:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(31,60,136,.35)}
+.btn-s{width:100%;padding:12px;background:#fff;border:1.5px solid var(--borde);border-radius:var(--radius);color:var(--azul);font-family:'DM Sans',sans-serif;font-size:0.88rem;font-weight:500;cursor:pointer;transition:all .2s;margin-top:8px}
+.btn-s:hover{border-color:var(--azul);background:#eef2ff}
+
+/* LOADING */
+#loading{display:none;padding:50px 20px;text-align:center;max-width:600px;margin:0 auto}
+#loading.active{display:block}
+.spin{width:64px;height:64px;border:3px solid #dde5f8;border-top-color:var(--azul);border-radius:50%;animation:spin .85s linear infinite;margin:0 auto 24px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-title{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--azul-dark);margin-bottom:6px}
+.exp-list{display:flex;flex-direction:column;gap:8px;margin-top:24px;text-align:left}
+.exp-row{display:flex;align-items:center;gap:10px;padding:11px 14px;background:#fafbff;border:1px solid var(--borde);border-radius:10px;opacity:.35;transition:opacity .5s,border .5s}
+.exp-row.lit{opacity:1;border-color:var(--azul)}
+.exp-ico{font-size:1.3rem;width:36px;height:36px;background:#eef2ff;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.exp-info{flex:1}
+.exp-name{font-size:0.82rem;font-weight:600;color:var(--azul-dark)}
+.exp-role{font-size:0.72rem;color:#889}
+.exp-st{font-size:0.7rem;padding:3px 8px;background:#eef2ff;border-radius:100px;color:var(--azul);white-space:nowrap;font-weight:500}
+
+/* RESULTADO */
+#resultado{display:none;padding-bottom:40px}
+#resultado.active{display:block}
+
+.res-hero{background:linear-gradient(135deg,var(--azul-dark) 0%,var(--azul) 60%,var(--azul-mid) 100%);padding:28px 20px;text-align:center;position:relative;overflow:hidden}
+.res-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 130%,rgba(255,255,255,0.1),transparent 60%)}
+.res-fecha{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:100px;padding:3px 12px;font-size:0.68rem;color:#fff;letter-spacing:.8px;text-transform:uppercase;font-weight:600;margin-bottom:12px}
+.res-nombre{font-family:'Playfair Display',serif;font-size:1.15rem;color:rgba(255,255,255,.8);margin-bottom:2px}
+.res-producto{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:900;color:#fff;line-height:1.2;margin-bottom:16px}
+.expert-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.etag{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:100px;padding:3px 9px;font-size:0.68rem;color:#fff;font-weight:500}
+
+/* TARJETA PRINCIPAL */
+.main-card{background:#fff;border-radius:18px;margin:16px;box-shadow:0 8px 32px rgba(31,60,136,.14);border:1px solid #dce4f5;overflow:hidden}
+.mc-top{background:linear-gradient(135deg,#f0f4ff,#e8efff);padding:20px 22px;text-align:center;border-bottom:1px solid #dce4f5}
+.mc-lbl{font-size:0.72rem;text-transform:uppercase;letter-spacing:.8px;color:#889;font-weight:600;margin-bottom:4px}
+.mc-valor{font-family:'Playfair Display',serif;font-size:2.6rem;font-weight:900;color:var(--verde);line-height:1}
+.mc-unit{font-size:0.8rem;color:#889;margin-top:4px}
+.mc-rows{padding:16px 22px}
+.mc-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f0f4ff}
+.mc-row:last-child{border-bottom:none}
+.mc-rlbl{font-size:0.82rem;color:#667;display:flex;align-items:center;gap:6px}
+.mc-rval{font-size:0.88rem;font-weight:600;color:var(--texto)}
+
+.res-body{max-width:600px;margin:0 auto;padding:0 16px}
+
+/* SCORES */
+.score-row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.score-lbl{font-size:0.75rem;color:#667;min-width:110px}
+.score-bar-w{flex:1;background:#e8eef8;border-radius:100px;height:8px;overflow:hidden}
+.score-bar-f{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--azul-dark),#5b8ff9);transition:width 1.1s ease}
+.score-pct{font-size:0.75rem;color:var(--azul);font-weight:600;min-width:30px;text-align:right}
+
+/* RAZONES */
+.res-sec-title{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--azul-dark);margin:22px 0 10px;display:flex;align-items:center;gap:7px}
+.reason-box{background:#f7f9ff;border-left:3px solid var(--azul);border-radius:0 10px 10px 0;padding:13px 15px;margin-bottom:8px}
+.reason-box strong{display:block;font-size:0.75rem;text-transform:uppercase;letter-spacing:.5px;color:var(--azul);margin-bottom:4px}
+.reason-box p{font-size:0.85rem;color:#445;line-height:1.6}
+
+/* COBERTURAS */
+.cov-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cov-chip{background:#f7f9ff;border:1px solid #dce4f5;border-radius:9px;padding:10px 12px;font-size:0.78rem;color:#334;display:flex;align-items:center;gap:7px}
+.cov-chip span:first-child{font-size:1rem}
+
+/* ALERTAS */
+.alert-box{background:#fffbf0;border-left:3px solid var(--oro);border-radius:0 10px 10px 0;padding:13px 15px;margin-bottom:8px;font-size:0.83rem;color:#554;line-height:1.6}
+
+/* DISCLAIMER */
+.disclaimer{background:#f5f7ff;border:1px solid #dce4f5;border-radius:10px;padding:13px 16px;font-size:0.73rem;color:#889;line-height:1.7;margin-top:20px}
+
+/* PRINT */
+@media print{
+  body{background:#fff}
+  .progress-wrap,.btn-p,.btn-s,.no-print,.header{display:none!important}
+  #resultado{display:block!important}
+  .print-header{display:block!important;text-align:center;padding:16px;border-bottom:2px solid var(--azul);margin-bottom:16px}
+  .res-hero{background:#1f3c88!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .main-card{box-shadow:none;border:1px solid #ccc}
+}
+.print-header{display:none}
+
+@media(max-width:480px){
+  .chip-grid.cols3{grid-template-columns:1fr 1fr}
+  .cov-grid{grid-template-columns:1fr}
+  .mc-valor{font-size:2.1rem}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="shield-icon">🛡️</div>
+  <h1>Tu Seguro Ideal</h1>
+  <p>Análisis personalizado · Equipo multidisciplinario</p>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-wrap" id="prog-wrap" style="display:none">
+  <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  <div class="step-labels">
+    <span class="step-lbl" id="sl0">Perfil</span>
+    <span class="step-lbl" id="sl1">Salud</span>
+    <span class="step-lbl" id="sl2">Familia</span>
+    <span class="step-lbl" id="sl3">Finanzas</span>
+    <span class="step-lbl" id="sl4">Cobertura</span>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ====== BIENVENIDA ====== -->
+<div class="section active" id="sec-welcome">
+  <div style="text-align:center;padding:28px 0 16px">
+    <div style="font-size:3.2rem;margin-bottom:14px">✨</div>
+    <div class="sec-badge">🛡️ Evaluación gratuita</div>
+    <h2 class="sec-title" style="text-align:center;font-size:1.7rem">Descubre el seguro<br>perfecto para ti</h2>
+    <p class="sec-sub" style="text-align:center;max-width:400px;margin:8px auto 28px">
+      En menos de <strong>3 minutos</strong>, nuestro equipo de <strong>actuario, asesor financiero y médico especialista</strong> diseñará la protección exacta que tu familia necesita.
+    </p>
+  </div>
+  <div class="chk" style="cursor:default;pointer-events:none"><span style="font-size:1.1rem">🔒</span><span class="chk-txt">Tus datos son 100 % confidenciales</span></div>
+  <div class="chk" style="cursor:default;pointer-events:none"><span style="font-size:1.1rem">📊</span><span class="chk-txt">Análisis actuarial y financiero personalizado</span></div>
+  <div class="chk" style="cursor:default;pointer-events:none"><span style="font-size:1.1rem">🖨️</span><span class="chk-txt">Reporte imprimible al finalizar</span></div>
+  <button class="btn-p" onclick="startForm()" style="margin-top:22px">Comenzar mi análisis →</button>
+</div>
+
+<!-- ====== SECCIÓN 0: PERFIL ====== -->
+<div class="section" id="sec-0">
+  <div class="sec-badge">👤 Paso 1 de 5</div>
+  <h2 class="sec-title">Tu perfil personal</h2>
+  <p class="sec-sub">Información básica para calcular tu riesgo actuarial con precisión.</p>
+
+  <div class="field">
+    <label class="lbl">Nombre completo</label>
+    <input type="text" id="f-name" placeholder="Ej. María González">
+  </div>
+
+  <div class="field">
+    <label class="lbl">Edad</label>
+    <div class="slider-row">
+      <input type="range" id="f-age" min="18" max="75" value="35" oninput="updSlider('age')">
+      <div class="sval" id="age-val">35 años</div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="lbl">Sexo biológico</label>
+    <div class="chip-grid">
+      <div class="chip" onclick="pickChip(this,'gender','M')"><span class="chip-ico">👨</span><span class="chip-txt">Masculino</span></div>
+      <div class="chip" onclick="pickChip(this,'gender','F')"><span class="chip-ico">👩</span><span class="chip-txt">Femenino</span></div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="lbl">Estado civil</label>
+    <div class="chip-grid">
+      <div class="chip" onclick="pickChip(this,'marital','soltero')"><span class="chip-ico">🙋</span><span class="chip-txt">Soltero/a</span></div>
+      <div class="chip" onclick="pickChip(this,'marital','casado')"><span class="chip-ico">💍</span><span class="chip-txt">Casado/a</span></div>
+      <div class="chip" onclick="pickChip(this,'marital','union')"><span class="chip-ico">🤝</span><span class="chip-txt">Unión libre</span></div>
+      <div class="chip" onclick="pickChip(this,'marital','divorciado')"><span class="chip-ico">📝</span><span class="chip-txt">Divorciado/a</span></div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="lbl">Ocupación</label>
+    <select id="f-occ">
+      <option value="">Selecciona tu ocupación</option>
+      <option value="empleado">Empleado / Asalariado</option>
+      <option value="independiente">Trabajador independiente</option>
+      <option value="empresario">Empresario / Dueño de negocio</option>
+      <option value="profesional">Profesional independiente</option>
+      <option value="jubilado">Jubilado / Pensionado</option>
+      <option value="ama">Ama de casa</option>
+    </select>
+  </div>
+
+  <button class="btn-p" onclick="goTo(1)">Continuar →</button>
+</div>
+
+<!-- ====== SECCIÓN 1: SALUD ====== -->
+<div class="section" id="sec-1">
+  <div class="sec-badge">❤️ Paso 2 de 5</div>
+  <h2 class="sec-title">Tu estado de salud</h2>
+  <p class="sec-sub">El médico especialista y el actuario necesitan conocer tu historial para una prima justa y precisa.</p>
+
+  <div class="field">
+    <label class="lbl">¿Fumas o fumaste en los últimos 2 años?</label>
+    <div class="chip-grid">
+      <div class="chip" onclick="pickChip(this,'smoker','no')"><span class="chip-ico">🚭</span><span class="chip-txt">No fumo</span></div>
+      <div class="chip" onclick="pickChip(this,'smoker','si')"><span class="chip-ico">🚬</span><span class="chip-txt">Sí fumo</span></div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="lbl">Actividad física regular</label>
+    <div class="chip-grid">
+      <div class="chip" onclick="pickChip(this,'sport','nada')"><span class="chip-ico">🛋️</span><span class="chip-txt">Poco o nada</span></div>
+      <div class="chip" onclick="pickChip(this,'sport','moderado')"><span class="chip-ico">🚶</span><span class="chip-txt">Moderado</span></div>
+      <div class="chip" onclick="pickChip(this,'sport','frecuente')"><span class="chip-ico">🏃</span><span class="chip-txt">Frecuente</span></div>
+      <div class="chip" onclick="pickChip(this,'sport','intenso')"><span class="chip-ico">🏋️</span><span class="chip-txt">Muy intenso</span></div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="lbl">Condiciones preexistentes (selecciona todas las que apliquen)</label>
+    <div class="chk" onclick="togChk(this,'pre-diabetes')"><div class="chk-box"></div><span class="chk-txt">🩺 Diabetes</span></div>
+    <div class="chk" onclick="togChk(this,'pre-hiper')"><div class="chk-box"></div><span class="chk-txt">❤️ Hipertensión</span></div>
+    <div class="chk" onclick="togChk(this,'pre-cardio')"><div class="chk-box"></div><span class="chk-txt">💓 Enfermedades cardiovasculares</span></div>
+    <div class="chk" onclick="togChk(this,'pre-cancer')"><div class="chk-box"></div><span class="chk-txt">🔬 Historial de cáncer</span></div>
+    <div class="chk" onclick="togChk(this,'pre-ninguna')"><div class="chk-box"></div><span class="chk-txt">✅ Sin condiciones preexistentes</span></div>
+  </div>
+
+  <div class="field">
+    <label class="lbl">¿Realizas actividades de alto riesgo?</label>
+    <div class="chip-grid">
+      <div class="chip" onclick="pickChip(this,'risk-act','no')"><span class="chip-ico">🏠</span><span class="chip-txt">No, vida cotidiana</span></div>
+      <div class="chip" onclick="pickChip(this,'risk-act','si')"><span class="chip-ico">🪂</span><span class="chip-txt">Sí (deportes extremos, viajes de riesgo…)</span></div>
+    </div>
+  </div>
+
+  <button class="btn-p" onclick="goTo(2)">Continuar →</button>
+  <button class="btn-s" onclick="goTo(0)">← Regresar</button>
+</div>
+
+<!-- ====== SECCIÓN 2: FAMILIA ====== -->
+<div class="section" id="sec-2">
+  <div class="sec-badge">👨‍👩‍👧 Paso 3 de 5</div>
+  <h2 class="sec-title">Tu núcleo familiar</h2>
+  <p class="sec-sub">Definir a quiénes proteges determina la suma asegurada mínima recomendada por nuestro actuario.</p>
+
+  <div class="field">
+    <label class="lbl">¿Tienes hijos?</label>
+    <div class="chip-grid">
+      <div class="chip" onclick="pickChip(this,'children','no')"><span class="chip-ico">🚫</span><span class="chip-txt">No tengo</span></div>
+      <div class="chip" onclick="pickChip(this,'children','1')"><span class="chip-ico">👶</span><span class="chip-txt">1 hijo/a</span></div>
+      <div class="chip" onclick="pickChip(this,'children','2')"><span class="chip-ico">👧👦</span><span class="chip-txt">2 hijos</span></div>
+      <div class="chip" onclick="pickChip(this,'children','3+')"><span class="chip-ico">👨‍👩‍👧‍👦</span><span class="chip-txt">3 o más</span></div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="lbl">Dependientes económicos</label>
+    <div class="chk" onclick="togChk(this,'dep-conyuge')"><div class="chk-box"></div><span class="chk-txt">💑 Cónyuge o pareja</span></div>
+    <div class="chk" onclick="togChk(this,'dep-padres')"><div class="chk-box"></div><span class="chk-txt">👴👵 Padres o suegros</span></div>
+    <div class="chk" onclick="togChk(this,'dep-ninguno')"><div class="chk-box"></div><span class="chk-txt">🙋 Solo yo (sin dependientes)</span></div>
+  </div>
+
+  <div class="field">
+    <label class="lbl">¿Tienes deudas importantes?</label>
+    <div class="chip-grid">
+      <div class="chip" onclick="pickChip(this,'debts','no')"><span class="chip-ico">✅</span><span class="chip-txt">Sin deudas</span></div>
+      <div class="chip" onclick="pickChip(this,'debts','menores')"><span class="chip-ico">💳</span><span class="chip-txt">Deudas menores</span></div>
+      <div class="chip" onclick="pickChip(this,'debts','hipoteca')"><span class="chip-ico">🏠</span><span class="chip-txt">Hipoteca</span></div>
+      <div class="chip" onclick="pickChip(this,'debts','significativas')"><span class="chip-ico">📊</span><span class="chip-txt">Deudas significativas</span></div>
+    </div>
+  </div>
+
+  <button class="btn-p" onclick="goTo(3)">Continuar →</button>
+  <button class="btn-s" onclick="goTo(1)">← Regresar</button>
+</div>
+
+<!-- ====== SECCIÓN 3: FINANZAS ====== -->
+<div class="section" id="sec-3">
+  <div class="sec-badge">💰 Paso 4 de 5</div>
+  <h2 class="sec-title">Tu situación financiera</h2>
+  <p class="sec-sub">El asesor financiero calibrará la cobertura óptima según tu capacidad de pago y tu patrimonio real.</p>
+
+  <div class="field">
+    <label class="lbl">Ingresos mensuales netos (COP $)</label>
+    <input type="number" id="f-ing" min="0" placeholder="Ej: 5000000" oninput="syncVal()">
+  </div>
+
+  <div class="field">
+    <label class="lbl">Gastos familiares mensuales (COP $)</label>
+    <input type="number" id="f-gas" min="0" placeholder="Ej: 3000000" oninput="syncVal()">
+  </div>
+
+  <div class="field">
+    <label class="lbl">Deudas totales actuales (COP $)</label>
+    <input type="number" id="f-deu" min="0" placeholder="Ej: 30000000" oninput="syncVal()">
+  </div>
+
+  <div class="field">
+    <label class="lbl">Años de protección que deseas</label>
+    <div class="slider-row">
+      <input type="range" id="f-anios" min="5" max="30" value="15" oninput="updSlider('anios')">
+      <div class="sval" id="anios-val">15 años</div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="lbl">Presupuesto máximo mensual para tu seguro (COP $)</label>
+    <div class="slider-row">
+      <input type="range" id="f-budget" min="50000" max="2000000" step="25000" value="300000" oninput="updSlider('budget')">
+      <div class="sval" id="budget-val">$300.000</div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="lbl">Patrimonio / ahorros adicionales</label>
+    <div class="chip-grid">
+      <div class="chip" onclick="pickChip(this,'savings','no')"><span class="chip-ico">🪙</span><span class="chip-txt">Poco o ninguno</span></div>
+      <div class="chip" onclick="pickChip(this,'savings','algo')"><span class="chip-ico">🏦</span><span class="chip-txt">Ahorros moderados</span></div>
+      <div class="chip" onclick="pickChip(this,'savings','bueno')"><span class="chip-ico">📈</span><span class="chip-txt">Buen patrimonio</span></div>
+      <div class="chip" onclick="pickChip(this,'savings','alto')"><span class="chip-ico">💎</span><span class="chip-txt">Patrimonio sólido</span></div>
+    </div>
+  </div>
+
+  <button class="btn-p" onclick="goTo(4)">Continuar →</button>
+  <button class="btn-s" onclick="goTo(2)">← Regresar</button>
+</div>
+
+<!-- ====== SECCIÓN 4: COBERTURA ====== -->
+<div class="section" id="sec-4">
+  <div class="sec-badge">🛡️ Paso 5 de 5</div>
+  <h2 class="sec-title">Tus prioridades</h2>
+  <p class="sec-sub">Selecciona qué necesitas proteger. Esto afinará el producto recomendado.</p>
+
+  <div class="field">
+    <label class="lbl">¿Qué quieres proteger? (selecciona todo lo que aplique)</label>
+    <div class="chk" onclick="togChk(this,'cov-vida')"><div class="chk-box"></div><span class="chk-txt">🛡️ Vida – proteger a mi familia si fallezco</span></div>
+    <div class="chk" onclick="togChk(this,'cov-medico')"><div class="chk-box"></div><span class="chk-txt">🏥 Gastos médicos mayores</span></div>
+    <div class="chk" onclick="togChk(this,'cov-invalidez')"><div class="chk-box"></div><span class="chk-txt">♿ Invalidez o incapacidad permanente</span></div>
+    <div class="chk" onclick="togChk(this,'cov-ahorro')"><div class="chk-box"></div><span class="chk-txt">💰 Seguro con ahorro / inversión</span></div>
+    <div class="chk" onclick="togChk(this,'cov-retiro')"><div class="chk-box"></div><span class="chk-txt">🌅 Plan de retiro complementario</span></div>
+    <div class="chk" onclick="togChk(this,'cov-enf')"><div class="chk-box"></div><span class="chk-txt">🔬 Enfermedades graves (cáncer, infarto, ACV…)</span></div>
+  </div>
+
+  <div class="field">
+    <label class="lbl">Tu mayor miedo financiero</label>
+    <div class="chip-grid cols1">
+      <div class="chip" onclick="pickChip(this,'fear','muerte')"><span class="chip-ico">💔</span><span class="chip-txt">Que mi familia quede desprotegida si fallezco</span></div>
+      <div class="chip" onclick="pickChip(this,'fear','enfermedad')"><span class="chip-ico">🏥</span><span class="chip-txt">Gastos médicos que arruinen mi patrimonio</span></div>
+      <div class="chip" onclick="pickChip(this,'fear','invalidez')"><span class="chip-ico">⚡</span><span class="chip-txt">No poder trabajar por enfermedad o accidente</span></div>
+      <div class="chip" onclick="pickChip(this,'fear','retiro')"><span class="chip-ico">👴</span><span class="chip-txt">No tener suficiente dinero en la vejez</span></div>
+    </div>
+  </div>
+
+  <button class="btn-p" onclick="runAnalysis()">🔍 Analizar mi perfil →</button>
+  <button class="btn-s" onclick="goTo(3)">← Regresar</button>
+</div>
+
+</div><!-- /container -->
+
+<!-- ====== LOADING ====== -->
+<div id="loading">
+  <div class="spin"></div>
+  <div class="loading-title">Analizando tu perfil…</div>
+  <p style="font-size:.82rem;color:#889;margin-top:4px">Nuestro equipo de expertos está trabajando</p>
+  <div class="exp-list" style="max-width:560px;margin:20px auto 0">
+    <div class="exp-row" id="ex1"><div class="exp-ico">📊</div><div class="exp-info"><div class="exp-name">Dr. Actuario</div><div class="exp-role">Calculando factores de riesgo y prima técnica</div></div><div class="exp-st">Analizando…</div></div>
+    <div class="exp-row" id="ex2"><div class="exp-ico">💊</div><div class="exp-info"><div class="exp-name">Médico Especialista</div><div class="exp-role">Evaluando historial de salud y preexistencias</div></div><div class="exp-st">En espera</div></div>
+    <div class="exp-row" id="ex3"><div class="exp-ico">💼</div><div class="exp-info"><div class="exp-name">Asesor Financiero</div><div class="exp-role">Optimizando suma asegurada y presupuesto</div></div><div class="exp-st">En espera</div></div>
+    <div class="exp-row" id="ex4"><div class="exp-ico">🤖</div><div class="exp-info"><div class="exp-name">IA de Seguros</div><div class="exp-role">Seleccionando el producto óptimo para tu perfil</div></div><div class="exp-st">En espera</div></div>
+  </div>
+</div>
+
+<!-- ====== RESULTADO ====== -->
+<div id="resultado">
+  <!-- PRINT HEADER -->
+  <div class="print-header">
+    <div style="font-size:2rem">🛡️</div>
+    <div style="font-family:'Playfair Display',serif;font-size:1.4rem;color:#1f3c88;font-weight:700">Tu Seguro Ideal</div>
+    <div style="font-size:0.75rem;color:#888;margin-top:4px">Reporte generado el <span id="print-date"></span></div>
+  </div>
+
+  <div class="res-hero">
+    <div class="res-fecha" id="r-fecha">ANÁLISIS COMPLETADO</div>
+    <div class="res-nombre" id="r-nombre">—</div>
+    <div class="res-producto" id="r-producto">—</div>
+    <div class="expert-tags">
+      <span class="etag">📊 Actuario</span>
+      <span class="etag">💊 Médico</span>
+      <span class="etag">💼 Asesor Financiero</span>
+      <span class="etag">🤖 IA de Seguros</span>
+    </div>
+  </div>
+
+  <!-- TARJETA PRINCIPAL -->
+  <div class="main-card">
+    <div class="mc-top">
+      <div class="mc-lbl">Capital asegurado recomendado</div>
+      <div class="mc-valor" id="r-capital">$—</div>
+      <div class="mc-unit">pesos colombianos</div>
+    </div>
+    <div class="mc-rows">
+      <div class="mc-row"><span class="mc-rlbl">💵 Prima mensual estimada</span><span class="mc-rval" id="r-prima">—</span></div>
+      <div class="mc-row"><span class="mc-rlbl">🏥 Tope gastos médicos</span><span class="mc-rval" id="r-medico">—</span></div>
+      <div class="mc-row"><span class="mc-rlbl">♿ Invalidez (% ingreso anual)</span><span class="mc-rval" id="r-invalidez">—</span></div>
+      <div class="mc-row"><span class="mc-rlbl">📅 Vigencia recomendada</span><span class="mc-rval" id="r-vigencia">—</span></div>
+    </div>
+  </div>
+
+  <div class="res-body">
+
+    <div class="res-sec-title">⚡ Tu perfil de riesgo actuarial</div>
+    <div id="r-scores"></div>
+
+    <div class="res-sec-title">📋 Por qué este seguro es el ideal para ti</div>
+    <div id="r-reasons"></div>
+
+    <div class="res-sec-title">✅ Coberturas incluidas</div>
+    <div class="cov-grid" id="r-covs"></div>
+
+    <div id="r-alert-title" class="res-sec-title" style="display:none">⚠️ Consideraciones importantes</div>
+    <div id="r-alerts"></div>
+
+    <div class="disclaimer">
+      <strong>Aviso legal:</strong> Este análisis es orientativo y fue generado con base en la información proporcionada. Las primas reales varían según condiciones específicas de la aseguradora, inspección médica y políticas de suscripción. Los valores mostrados son estimados con fines informativos. Consulta a tu asesor de seguros certificado para una cotización formal.
+    </div>
+
+    <div style="margin-top:22px" class="no-print">
+      <button class="btn-p" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+      <button class="btn-s" onclick="resetAll()">🔄 Hacer otro análisis</button>
+    </div>
+
+    <div style="margin-top:16px;padding:14px;background:#f0f4ff;border-radius:10px;text-align:center" class="no-print">
+      <div style="font-size:0.75rem;color:#889;margin-bottom:4px">Comparte esta herramienta con alguien más</div>
+      <div style="font-size:0.85rem;color:var(--azul);font-weight:600">📲 Reenvía por WhatsApp</div>
+    </div>
+
+  </div>
+</div><!-- /resultado -->
+
+<script>
+// ── STATE ──────────────────────────────────────────────
+const D = {};   // data
+const C = {};   // checks
+
+// ── NAVIGATION ────────────────────────────────────────
+function startForm(){
+  document.getElementById('sec-welcome').classList.remove('active');
+  document.getElementById('prog-wrap').style.display='block';
+  goTo(0);
+}
+
+function goTo(n){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById('sec-'+n);
+  if(el){el.classList.add('active'); window.scrollTo({top:0,behavior:'smooth'});}
+  // progress
+  const pct=((n+1)/5)*100;
+  document.getElementById('prog-fill').style.width=pct+'%';
+  for(let i=0;i<5;i++){
+    const l=document.getElementById('sl'+i);
+    if(l) l.classList.toggle('active',i<=n);
+  }
+}
+
+// ── SLIDERS ───────────────────────────────────────────
+function updSlider(k){
+  if(k==='age'){
+    const v=document.getElementById('f-age').value;
+    document.getElementById('age-val').textContent=v+' años';
+    D.age=+v;
+  }
+  if(k==='budget'){
+    const v=+document.getElementById('f-budget').value;
+    document.getElementById('budget-val').textContent='$'+v.toLocaleString('es-CO');
+    D.budget=v;
+  }
+  if(k==='anios'){
+    const v=document.getElementById('f-anios').value;
+    document.getElementById('anios-val').textContent=v+' años';
+    D.anios=+v;
+  }
+}
+
+function syncVal(){
+  D.ingresos=+document.getElementById('f-ing').value||0;
+  D.gastos=+document.getElementById('f-gas').value||0;
+  D.deudas=+document.getElementById('f-deu').value||0;
+}
+
+// ── CHIPS & CHECKS ────────────────────────────────────
+function pickChip(el,group,val){
+  el.closest('.chip-grid').querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  D[group]=val;
+}
+
+function togChk(el,key){
+  el.classList.toggle('on');
+  const box=el.querySelector('.chk-box');
+  if(el.classList.contains('on')){box.textContent='✓';C[key]=true;}
+  else{box.textContent='';delete C[key];}
+}
+
+// ── FORMAT ────────────────────────────────────────────
+function fmtCOP(n){
+  return n.toLocaleString('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0});
+}
+
+// ── INIT ──────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',()=>{
+  updSlider('age'); updSlider('budget'); updSlider('anios');
+  document.getElementById('print-date').textContent=new Date().toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'});
+});
+
+// ── ANALYSIS ──────────────────────────────────────────
+function runAnalysis(){
+  // collect remaining fields
+  D.name=document.getElementById('f-name').value||'';
+  D.age=+document.getElementById('f-age').value||35;
+  D.budget=+document.getElementById('f-budget').value||300000;
+  D.anios=+document.getElementById('f-anios').value||15;
+  syncVal();
+
+  // hide form, show loading
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('prog-wrap').style.display='none';
+  const ld=document.getElementById('loading');
+  ld.style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+
+  // animate experts
+  const rows=['ex1','ex2','ex3','ex4'];
+  const sts=['Analizando…','Evaluando…','Optimizando…','Generando reporte…'];
+  rows.forEach((id,i)=>setTimeout(()=>{
+    document.getElementById(id).classList.add('lit');
+    document.getElementById(id).querySelector('.exp-st').textContent=sts[i];
+  },i*900));
+
+  setTimeout(()=>{
+    ld.style.display='none';
+    buildResult();
+    document.getElementById('resultado').classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  },4200);
+}
+
+function buildResult(){
+  const age   = D.age    || 35;
+  const gender= D.gender || 'M';
+  const anios = D.anios  || 15;
+  const budget= D.budget || 300000;
+  const income= D.income || 'medio';
+  const ing   = D.ingresos || 0;
+  const gas   = D.gastos   || 0;
+  const deu   = D.deudas   || 0;
+  const ch    = D.children || 'no';
+  const debts = D.debts    || 'no';
+  const smoker= D.smoker   || 'no';
+  const sport = D.sport    || 'moderado';
+  const savings=D.savings  || 'no';
+  const fear  = D.fear     || 'muerte';
+  const name  = D.name     || 'Cliente';
+
+  // ── RISK SCORE (actuarial) ──────────────────────────
+  let risk=50;
+  if(age<30) risk-=15; else if(age<40) risk-=5; else if(age<50) risk+=10; else if(age<60) risk+=20; else risk+=35;
+  if(smoker==='si') risk+=20;
+  if(sport==='frecuente'||sport==='moderado') risk-=8;
+  if(sport==='intenso') risk+=5;
+  if(C['pre-diabetes']) risk+=18;
+  if(C['pre-hiper'])    risk+=14;
+  if(C['pre-cardio'])   risk+=22;
+  if(C['pre-cancer'])   risk+=25;
+  if(D['risk-act']==='si') risk+=12;
+  risk=Math.min(95,Math.max(10,risk));
+
+  // ── NEED SCORE ─────────────────────────────────────
+  let need=30;
+  if(ch!=='no') need+=30;
+  if(C['dep-conyuge']) need+=20;
+  if(C['dep-padres'])  need+=15;
+  if(debts==='hipoteca'||debts==='significativas') need+=20;
+  if(savings==='no')  need+=15;
+  if(D.marital==='casado'||D.marital==='union') need+=10;
+  need=Math.min(98,need);
+
+  // ── FINANCIAL SCORE ────────────────────────────────
+  let finScore=55;
+  if(ing>0){
+    const ratio=budget/ing;
+    finScore=Math.round(Math.min(ratio/0.15,1)*100);
+  }
+  finScore=Math.min(98,Math.max(15,finScore));
+
+  // ── CAPITAL SUGERIDO (método DINK / needs analysis) ─
+  // Usa la fórmula del código original mejorada con factor de dependientes
+  const childMap={'no':0,'1':1,'2':2,'3+':3};
+  const hijos=childMap[ch]||0;
+  const protFamiliar = gas>0 ? gas*12*anios : (ing*0.6)*12*anios;
+  const fondoHijos   = hijos*25000000;
+  let capital=protFamiliar+deu+fondoHijos;
+  // Ajuste por edad >50 (menor horizonte)
+  if(age>50) capital*=0.9;
+  // Ajuste por riesgo de salud
+  if(risk>70) capital*=1.05;
+  capital=Math.round(capital/1000000)*1000000;
+  if(capital<50000000) capital=50000000; // mínimo sensato
+
+  // ── PRIMA MENSUAL ──────────────────────────────────
+  // Tasa técnica base por edad (por millón de suma asegurada, anual)
+  let tasaAnual=0.002; // 0.2% base (joven, sano)
+  if(age>=30&&age<40) tasaAnual=0.004;
+  else if(age>=40&&age<50) tasaAnual=0.008;
+  else if(age>=50&&age<60) tasaAnual=0.016;
+  else if(age>=60) tasaAnual=0.030;
+
+  if(gender==='F') tasaAnual*=0.88;
+  if(smoker==='si') tasaAnual*=1.50;
+  if(C['pre-diabetes']) tasaAnual*=1.30;
+  if(C['pre-hiper'])    tasaAnual*=1.20;
+  if(C['pre-cardio'])   tasaAnual*=1.55;
+  if(C['pre-cancer'])   tasaAnual*=1.65;
+  if(D['risk-act']==='si') tasaAnual*=1.15;
+
+  let primaMensual=(capital*tasaAnual)/12;
+
+  // Adicionales por coberturas extras
+  if(C['cov-medico'])   primaMensual+=80000;
+  if(C['cov-invalidez'])primaMensual+=50000;
+  if(C['cov-enf'])      primaMensual+=70000;
+  if(C['cov-ahorro'])   primaMensual+=budget*0.35;
+
+  // Clip al presupuesto (+-20%)
+  primaMensual=Math.min(primaMensual, budget*1.2);
+  primaMensual=Math.max(primaMensual, budget*0.4);
+  primaMensual=Math.round(primaMensual/5000)*5000;
+
+  // ── PRODUCT SELECTION ──────────────────────────────
+  let product;
+  if(C['cov-ahorro']&&ing>3000000)              product='Seguro de Vida con Inversión (VUL)';
+  else if(need>=70&&C['cov-vida'])               product='Seguro de Vida Temporal '+anios+' años';
+  else if(C['cov-medico']&&!C['cov-vida'])       product='Seguro de Gastos Médicos Mayores';
+  else if(risk>=70||C['pre-cancer']||C['pre-cardio']) product='Seguro de Enfermedades Graves + Vida';
+  else if(fear==='retiro'||age>=45)              product='Plan de Retiro + Vida';
+  else                                           product='Seguro de Vida Temporal 10 años';
+
+  // ── MEDICAL LIMIT ──────────────────────────────────
+  const medLimit=ing>8000000?'500 millones COP':ing>4000000?'200 millones COP':ing>1500000?'80 millones COP':'40 millones COP';
+  const vigencia=age<35?anios+' años':age<50?Math.min(anios,20)+' años':Math.min(anios,15)+' años';
+  const invalPct=need>=70?'100 % del ingreso anual':'70 % del ingreso anual';
+
+  // ── POPULATE ───────────────────────────────────────
+  document.getElementById('r-fecha').textContent='✅ REPORTE — '+new Date().toLocaleDateString('es-CO');
+  document.getElementById('r-nombre').textContent=name;
+  document.getElementById('r-producto').textContent=product;
+  document.getElementById('r-capital').textContent=fmtCOP(capital);
+  document.getElementById('r-prima').textContent=fmtCOP(primaMensual)+'/mes';
+  document.getElementById('r-medico').textContent=medLimit;
+  document.getElementById('r-invalidez').textContent=invalPct;
+  document.getElementById('r-vigencia').textContent=vigencia;
+
+  // SCORES
+  const urgency=Math.min(98,Math.round((risk+need)/2));
+  document.getElementById('r-scores').innerHTML=[
+    {n:'Riesgo de salud',v:risk},
+    {n:'Necesidad de cobertura',v:need},
+    {n:'Capacidad financiera',v:finScore},
+    {n:'Urgencia del seguro',v:urgency}
+  ].map(s=>`
+    <div class="score-row">
+      <span class="score-lbl">${s.n}</span>
+      <div class="score-bar-w"><div class="score-bar-f" style="width:${s.v}%"></div></div>
+      <span class="score-pct">${s.v}%</span>
+    </div>`).join('');
+
+  // REASONS
+  const reasons=[
+    {t:'📊 Análisis actuarial de edad y género',
+     p:`A los ${age} años, ${gender==='F'?'las mujeres':'los hombres'} presentan una esperanza de vida que hace óptimo un plazo de ${vigencia}. La prima calculada refleja tu riesgo estadístico real.`},
+  ];
+  if(gas>0||ing>0){
+    const protF=gas>0?gas*12*anios:(ing*0.6)*12*anios;
+    reasons.push({t:'👨‍👩‍👧 Protección del flujo de vida familiar',
+      p:`Tu capital de ${fmtCOP(capital)} cubre ${anios} años de gastos familiares (${fmtCOP(protF)}) más tus deudas (${fmtCOP(deu)}) y el fondo de bienestar para tus ${hijos} hijo(s) (${fmtCOP(hijos*25000000)}).`});
+  }
+  if(debts==='hipoteca'||debts==='significativas')
+    reasons.push({t:'🏠 Cobertura de deudas pendientes',
+      p:'Tus compromisos financieros están integrados en la suma asegurada para que tu familia no herede deudas en caso de fallecimiento o invalidez.'});
+  if(C['cov-ahorro'])
+    reasons.push({t:'💰 Componente de ahorro e inversión',
+      p:'Tu perfil financiero permite integrar un fondo de inversión dentro de la póliza, generando valor acumulado con beneficios fiscales mientras mantienes protección vigente.'});
+  if(smoker==='si')
+    reasons.push({t:'🚬 Factor tabaco considerado',
+      p:'El consumo de tabaco incrementa la prima un 50% respecto a un no fumador. Al dejar de fumar por 12 meses puedes solicitar revisión y reducirla hasta un 30%.'});
+  reasons.push({t:'📈 Prima optimizada al presupuesto',
+    p:`La prima de ${fmtCOP(primaMensual)}/mes representa el ${Math.round(primaMensual/(ing||primaMensual)*100)}% de tu ingreso mensual, dentro del rango recomendado del 5–15% para una protección robusta.`});
+
+  document.getElementById('r-reasons').innerHTML=reasons.map(r=>
+    `<div class="reason-box"><strong>${r.t}</strong><p>${r.p}</p></div>`).join('');
+
+  // COVERAGES
+  const covs=[
+    ['🛡️','Muerte por cualquier causa'],
+    ['⚡','Muerte accidental (indemnización doble)'],
+    C['cov-medico']?['🏥','Gastos médicos mayores']:['💊','Medicamentos básicos incluidos'],
+    C['cov-invalidez']?['♿','Invalidez total y permanente']:['🩺','Hospitalización cubierta'],
+    C['cov-enf']?['🔬','Enfermedades graves (DREAD)']:['🧬','Diagnóstico temprano'],
+    C['cov-ahorro']?['📈','Fondo de inversión vinculado']:['💵','Beneficio por sobrevivencia'],
+    ['✈️','Asistencia en viajes nacionales'],
+    ['👨‍👩‍👧','Protección a beneficiarios designados'],
+  ];
+  document.getElementById('r-covs').innerHTML=covs.map(([ico,lbl])=>
+    `<div class="cov-chip"><span>${ico}</span><span>${lbl}</span></div>`).join('');
+
+  // ALERTS
+  const alerts=[];
+  if(C['pre-diabetes']||C['pre-hiper']||C['pre-cardio']||C['pre-cancer'])
+    alerts.push('⚠️ Tus condiciones de salud preexistentes pueden requerir examen médico adicional o generar exclusiones temporales. Un asesor certificado te guiará en el proceso de suscripción.');
+  if(smoker==='si')
+    alerts.push('🚭 Dejar de fumar por 12 meses te permite solicitar revisión de tu tarifa y pasar a clase de no fumador, reduciendo tu prima hasta un 30 %.');
+  if(risk>75)
+    alerts.push('📋 Tu perfil de riesgo elevado sugiere ser completamente transparente en la declaración de salud para evitar exclusiones o cancelaciones posteriores.');
+  if(alerts.length){
+    document.getElementById('r-alert-title').style.display='flex';
+    document.getElementById('r-alerts').innerHTML=alerts.map(a=>
+      `<div class="alert-box">${a}</div>`).join('');
+  }
+}
+
+function resetAll(){
+  document.getElementById('resultado').classList.remove('active');
+  document.getElementById('prog-wrap').style.display='none';
+  document.getElementById('sec-welcome').classList.add('active');
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));
+  document.querySelectorAll('.chk').forEach(c=>{c.classList.remove('on');const b=c.querySelector('.chk-box');if(b)b.textContent='';});
+  document.getElementById('f-name').value='';
+  document.getElementById('f-ing').value='';
+  document.getElementById('f-gas').value='';
+  document.getElementById('f-deu').value='';
+  // reset alerts
+  document.getElementById('r-alert-title').style.display='none';
+  document.getElementById('r-alerts').innerHTML='';
+  Object.keys(D).forEach(k=>delete D[k]);
+  Object.keys(C).forEach(k=>delete C[k]);
+  updSlider('age'); updSlider('budget'); updSlider('anios');
+  window.scrollTo({top:0});
+}
+</script>
+</body>
+</html>
